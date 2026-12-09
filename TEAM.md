@@ -22,6 +22,7 @@ Danh sách trên phải khớp dòng tiêu đề của `README.md` (đã đổi 
 | 2A202603116 | Leader: chạy `split_assign`, phụ trách guideline |
 | 2A202603186 - Nguyễn Hoài Nam | Phụ trách QC/report |
 | 2A202603327 - Đinh Đức Hiếu | Phụ trách QC/report |
+| 2A202603158 - Nguyễn Quốc Thắng | Phụ trách chạy IAA (`qc_compare`), calibration (`build_final`) và đối chiếu bài nộp |
 | 2A202603255 - Doãn Thị Phương Thảo | Phụ trách QC/report |
 
 ## Kết quả tóm tắt (điền cuối bài)

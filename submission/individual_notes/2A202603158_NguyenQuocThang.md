@@ -16,18 +16,32 @@ Nhóm chốt theo `guideline_v2.0_agreed.md`.
 - **Chưa chốt:** v2.0 chưa nói rõ ô tô trên xe chở ô tô (img_002), songthaew (img_008), vật nhoè chuyển động (img_014, img_015).
 
 ## 3. Pha 3: ảnh tôi đã gán
-- Số ảnh được giao: 24. Số box đã vẽ: 178 (car 45, motorcycle 41, person 84, truck 8). Số lần tôi tick `can_review`: 0.
-- Box do YOLO11m gán nháp (xem mục 5). File tôi nộp là kết quả đó, chưa sửa tay, và Task CVAT lúc gán dùng bộ lớp v0. Vì vậy file chưa có `van`, `bus`, `bicycle`, `tuktuk`, và nhiều box `person` là người đang ngồi trên xe máy, trái với v2.0.
-- Ca tôi lưỡng lự nhất: các ảnh có tuk-tuk và người trên xe máy (img_004, img_016, img_023, img_040). YOLO gán tuk-tuk thành `car` hoặc `motorcycle`, và gán `person` cho cả tài xế, nên nhãn theo v2.0 ở các ảnh này khác nhiều so với nhãn nháp.
+- Số ảnh được giao: **24** (theo `submission/qc/assignments/2A202603158.txt`).
+- Bản nộp hiện tại (`submission/labels/2A202603158_NguyenQuocThang.json`, cập nhật theo `guideline_v2.0_agreed.md` trên Task 4 CVAT): **150 box** (`person` 50, `car` 42, `motorcycle` 40, `truck` 6, `tuktuk` 6, `bicycle` 3, `bus` 2, `van` 1, `ignore_region` 0); 1 ảnh để trống (`img_017.jpg`). Số lần tick `can_review`: **0**. Kiểm tra `python scripts/validate_labels.py --all`: **0 lỗi, 0 cảnh báo**.
+- *(Ghi nhận quá trình)* Lần nộp nháp đầu tiên của tôi có 178 box (`car` 45, `motorcycle` 41, `person` 84, `truck` 8) tạo bằng YOLO11m trên bộ lớp v0 chưa sửa tay, nên thiếu các lớp mới (`van`, `bus`, `bicycle`, `tuktuk`) và còn nhiều box `person` cho người ngồi trên xe. Sau đó tôi đã cập nhật lại bản Task 4 xuống 150 box cho khớp bộ lớp và quy tắc v2.0.
+- Ca tôi lưỡng lự nhất: các ảnh có tuk-tuk và người ngồi trên xe máy/xe đạp (`img_004`, `img_016`, `img_023`, `img_040`), ranh giới `van`/`truck`/`bus` (`img_011`, `img_028`, `img_037`, `img_040`), và các ảnh đông phương tiện/vật nhỏ ở xa (`img_003`, `img_011`, `img_032`, `img_039`) dễ phân vân giữa gán box riêng hay gộp `ignore_region`.
 
 ## 4. Pha 4–5: tôi lệch ở đâu
-- Chưa có `calibration_candidates.csv` (nhóm chưa chạy `qc_compare.py`). Điền sau Pha 4.
-- Dự đoán: tôi sẽ lệch nhiều ở `person` (người trên xe) và các lớp mới. Nguyên nhân là tôi không sửa nhãn nháp theo v2.0, không phải do guideline mơ hồ.
+- **IAA của tôi** (theo `submission/qc/iaa_summary.md`, tổng toàn nhóm đạt **IoU TB 0.872**, **cùng lớp 95.1%** trên **488 cặp box ghép**):
+  - Với Nam (`2A202603186`): 13 ảnh, 71 cặp box, IoU TB **0.903**, cùng lớp **98.6%** → ĐẠT.
+  - Với Hiếu (`2A202603327`): 11 ảnh, 32 cặp box, IoU TB **0.893**, cùng lớp **100.0%** → ĐẠT.
+  - Với Thức (`2A202603116`): 13 ảnh, 48 cặp box, IoU TB **0.846**, cùng lớp **95.8%** → sát ngưỡng IoU 0.85.
+  - Với Thảo (`2A202603255`): 11 ảnh, 46 cặp box, IoU TB **0.877**, cùng lớp **89.1%** → dưới ngưỡng cùng lớp 95%.
+- **Các ca có tên tôi trong `submission/qc/calibration_candidates.csv`**: **259 / 753 ca** (trên 37/40 ảnh bị cờ), phân theo `issue_type`:
+  - `bo_sot_thua`: **145 ca** (nhiều nhất là tôi gán mà bạn không gán ở `person` 34, `motorcycle` 33, `car` 30; tôi thiếu so với bạn ở `person` 23, `motorcycle` 9, `bicycle` 9, `bus` 5, `car` 1, `truck` 1).
+  - `sai_thuoc_tinh`: **56 ca** (`occluded_level` 39 ca, `truncated` 17 ca).
+  - `iou_thap`: **50 ca**.
+  - `sai_lop`: **8 ca** (`img_003`, `img_010`, `img_011`, `img_028`, `img_029`, `img_037`, `img_040`: nhầm giữa `person`/`bicycle`/`motorcycle` ở người đi cùng xe, `van`/`car`/`truck`, và `truck`/`bus`).
+  - Các ảnh lệch nhiều nhất có tên tôi: `img_003.jpg` (38 ca), `img_032.jpg` (34 ca), `img_011.jpg` (32 ca), `img_006.jpg` (22 ca), `img_039.jpg` (19 ca).
+- **Nguyên nhân:**
+  - *Do guideline v2.0 còn mơ hồ (cả nhóm cùng lệch):* v2.0 chưa ghi ngưỡng % cụ thể cho `occluded_level` (gây 39/56 ca lệch thuộc tính), chưa lượng hoá rõ ngưỡng vật nhỏ/cụm đông để dùng `ignore_region` (gây phần lớn `bo_sot_thua` ở ảnh đông xe `img_003`, `img_011`, `img_032`, `img_039`), và còn biên mơ hồ giữa `truck`/`van`/`bus` ở một số xe chuyên dụng (`img_037`, `img_040`).
+  - *Do người gán áp dụng chưa đều:* còn một số ca lệch giữa người và xe hai bánh (`img_003`, `img_010`, `img_029`), pickup/van (`img_011`, `img_028`), và tôi chưa dùng `ignore_region` (0 box) cũng như chưa tick `can_review` (0 lần) ở các ca biên.
+- **Quyết định calibration quan trọng nhất:** chốt ngưỡng % rõ ràng cho `occluded_level` (`0` / `<25%` / `25–75%` / `>75%`), thống nhất box ôm sát phần nhìn thấy (không kéo qua vùng bị che), quy định vật cao `< 20 px` hoặc cụm không tách được gộp vào `ignore_region`, và khẳng định quy tắc không gán `person` cho người lái/ngồi trên xe — các quy tắc này đã được ghi vào `submission/qc/calibration_decisions.csv` (37 dòng cho 37 ảnh bị cờ) và `submission/guidelines/guideline_v1.1_calibrated.md`.
 
 ## 5. Dùng AI
-- **Claude (Claude Code):** soạn nháp guideline cá nhân sau khi tôi xem 40 ảnh; sửa JSON nhãn CVAT (`type: rectangle`, `values` của checkbox); sửa regex trong `validate_labels.py` để nhận MSHV có chữ; hướng dẫn dùng CVAT và `cvat-cli`; soạn nháp ghi chú này. Tôi kiểm tra bằng cách đọc lại và chạy `validate_labels.py --all`.
-- **YOLO11m (Ultralytics):** gán nháp 24 ảnh bằng function `detector/yolo` của repo `cvat-models` qua `cvat-cli task auto-annotate`, `conf-threshold` 0.35. Ra 178 box; chỉ giữ các lớp trùng tên trong Project (`person`, `car`, `truck`, `motorcycle`).
-- **Cách kiểm tra:** `validate_labels.py --all` báo 0 lỗi, nhưng script chỉ kiểm định dạng, không biết box đúng lớp hay ôm sát. Tôi chưa sửa tay nhãn nháp, nên nhãn chưa phản ánh đúng v2.0. RULES.md dòng 18 không cho dùng mô hình gán box ở Day 07; tôi khai rõ ở đây.
+- **Claude / trợ lý AI:** soạn nháp guideline cá nhân sau khi tôi xem 40 ảnh; sửa JSON nhãn CVAT (`type: rectangle`, `values` của checkbox); sửa regex trong `validate_labels.py` để nhận MSHV có chữ; hướng dẫn dùng CVAT, `cvat-cli`, chạy `qc_compare.py` / `build_final.py`; tổng hợp số liệu từ `iaa_summary.md` và `calibration_candidates.csv` cho ghi chú này. Tôi kiểm tra bằng cách đọc lại và chạy `validate_labels.py --all`, `check_submission.py`.
+- **YOLO11m (Ultralytics):** ở lần thử nháp đầu Pha 3, tôi từng dùng `cvat-cli task auto-annotate` (`conf-threshold` 0.35) ra 178 box trên bộ lớp v0 (`person`, `car`, `truck`, `motorcycle`). Sau đó tôi đã cập nhật lại sang bản Task 4 gồm 150 box theo đủ lớp v2.0. RULES.md dòng 18 không cho dùng mô hình gán box ở Day 07; tôi khai rõ lịch sử này ở đây để minh bạch.
+- **Cách kiểm tra:** chạy `validate_labels.py --all` (0 lỗi, 0 cảnh báo), chạy `qc_compare.py` đối chiếu chéo với 4 thành viên khác, và kiểm tra `check_submission.py` (0 lỗi, 0 cảnh báo).
 
 ## 6. Bài học
 - Guideline phải có ngưỡng đo được (% che, % ra ngoài khung, số px) ngay trong bản thống nhất. Chỉ ghi "che ít / che nhiều" thì mỗi người chọn một mức.
